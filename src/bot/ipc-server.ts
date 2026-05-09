@@ -1,13 +1,18 @@
 import http from "http";
+import fs from "fs";
 import type { WASocket } from "@whiskeysockets/baileys";
 import { insertMessage } from "../db/queries/messages";
-import { getConversationByJid } from "../db/queries/conversations";
-import { BOT_IPC_PORT, IPC_SECRET } from "../lib/constants";
+import { BOT_IPC_PORT, IPC_SECRET, QR_JSON_PATH, STATUS_JSON_PATH } from "../lib/constants";
 
 let currentSock: WASocket | null = null;
+let reconnectFn: (() => void) | null = null;
 
 export function updateSocket(sock: WASocket | null) {
   currentSock = sock;
+}
+
+export function setReconnectFn(fn: () => void) {
+  reconnectFn = fn;
 }
 
 export function startIPCServer() {
@@ -29,7 +34,7 @@ export function startIPCServer() {
     req.on("data", (chunk) => (body += chunk));
     req.on("end", async () => {
       try {
-        const data = JSON.parse(body);
+        const data = JSON.parse(body || "{}");
 
         if (req.url === "/send") {
           const { jid, text, conversationId } = data as {
@@ -54,11 +59,27 @@ export function startIPCServer() {
 
         if (req.url === "/disconnect") {
           if (currentSock) {
-            currentSock.end(undefined);
+            try {
+              currentSock.end(undefined);
+            } catch {
+              // ignore
+            }
             currentSock = null;
           }
+
+          fs.writeFileSync(QR_JSON_PATH, JSON.stringify({ qr: null }));
+          fs.writeFileSync(
+            STATUS_JSON_PATH,
+            JSON.stringify({ connected: false, phone: null, qrAvailable: false })
+          );
+
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ ok: true }));
+
+          // Restart client after Next.js clears auth/
+          if (reconnectFn) {
+            setTimeout(reconnectFn, 2000);
+          }
           return;
         }
 
