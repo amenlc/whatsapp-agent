@@ -4,7 +4,7 @@ import type { Boom } from "@hapi/boom";
 import fs from "fs";
 import qrcode from "qrcode";
 import qrcodeTerminal from "qrcode-terminal";
-import { QR_JSON_PATH, STATUS_JSON_PATH } from "../../lib/constants";
+import { QR_JSON_PATH, STATUS_JSON_PATH, AUTH_PATH } from "../../lib/constants";
 
 type ConnectionUpdate = BaileysEventMap["connection.update"];
 
@@ -32,7 +32,7 @@ export function makeConnectionHandler(
         writeQR(dataUrl);
         writeStatus({ connected: false, phone: null, qrAvailable: true });
         qrcodeTerminal.generate(qr, { small: true });
-        console.log("[bot] QR code generated — scan from the dashboard");
+        console.log("[bot] QR code generated — scan from the dashboard at http://localhost:3000");
       } catch (err) {
         console.error("[bot] Failed to generate QR:", err);
       }
@@ -53,20 +53,31 @@ export function makeConnectionHandler(
 
       if (loggedOut) {
         writeQR(null);
-        writeStatus({ connected: false, phone: null, qrAvailable: false, error: "Session expired — reconnecting" });
-        console.log("[bot] Session expired, restarting client…");
-        forceReconnect();
+        writeStatus({ connected: false, phone: null, qrAvailable: false });
+        console.log("[bot] Session expired — clearing auth and restarting");
+        try {
+          fs.rmSync(AUTH_PATH, { recursive: true, force: true });
+          fs.mkdirSync(AUTH_PATH, { recursive: true });
+        } catch (err) {
+          console.error("[bot] Failed to clear auth:", err);
+        }
+        setTimeout(forceReconnect, 1000);
         return;
       }
 
       if (attempt < delays.length) {
         const delay = delays[attempt++];
-        console.log(`[bot] Connection lost, retry in ${delay}ms (attempt ${attempt})`);
+        console.log(`[bot] Connection lost (code ${reason}), retry in ${delay}ms (attempt ${attempt}/${delays.length})`);
         writeStatus({ connected: false, phone: null, qrAvailable: false });
         setTimeout(reconnect, delay);
       } else {
-        console.error("[bot] Max reconnect attempts reached");
-        writeStatus({ connected: false, phone: null, qrAvailable: false, error: "Max reconnect attempts reached" });
+        console.error("[bot] Max reconnect attempts reached. Manual restart required.");
+        writeStatus({
+          connected: false,
+          phone: null,
+          qrAvailable: false,
+          error: "Max reconnect attempts reached",
+        });
       }
     }
   };

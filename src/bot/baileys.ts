@@ -8,9 +8,7 @@ import pino from "pino";
 import { AUTH_PATH } from "../lib/constants";
 import { makeConnectionHandler } from "./handlers/connection.handler";
 import { makeMessageHandler } from "./handlers/message.handler";
-import { updateSocket } from "./ipc-server";
-
-let reconnectFn: (() => void) | null = null;
+import { updateSocket, setReconnectFn } from "./ipc-server";
 
 async function createBaileysClient(): Promise<WASocket> {
   const { state, saveCreds } = await useMultiFileAuthState(AUTH_PATH);
@@ -30,10 +28,12 @@ async function createBaileysClient(): Promise<WASocket> {
   const reconnect = () => createBaileysClient();
   const forceReconnect = () => {
     updateSocket(null);
-    setTimeout(() => createBaileysClient(), 1000);
+    createBaileysClient().catch((err) =>
+      console.error("[bot] Reconnect failed:", err)
+    );
   };
 
-  reconnectFn = reconnect;
+  setReconnectFn(reconnect);
 
   sock.ev.on("creds.update", saveCreds);
 
