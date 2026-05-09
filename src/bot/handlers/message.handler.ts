@@ -1,9 +1,9 @@
 import type { BaileysEventMap, WASocket } from "@whiskeysockets/baileys";
 import fs from "fs";
-import { upsertConversation } from "../../db/queries/conversations.js";
-import { insertMessage, getRecentMessages } from "../../db/queries/messages.js";
-import { generateReply } from "../gemini.js";
-import { SYSTEM_PROMPT_PATH, BOT_CONTEXT_WINDOW } from "../../lib/constants.js";
+import { upsertConversation } from "../../db/queries/conversations";
+import { insertMessage, getRecentMessages } from "../../db/queries/messages";
+import { generateReply } from "../gemini";
+import { SYSTEM_PROMPT_PATH, BOT_CONTEXT_WINDOW } from "../../lib/constants";
 
 type MessageUpsert = BaileysEventMap["messages.upsert"];
 

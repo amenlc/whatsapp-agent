@@ -4,7 +4,7 @@ import type { Boom } from "@hapi/boom";
 import fs from "fs";
 import qrcode from "qrcode";
 import qrcodeTerminal from "qrcode-terminal";
-import { QR_JSON_PATH, STATUS_JSON_PATH } from "../../lib/constants.js";
+import { QR_JSON_PATH, STATUS_JSON_PATH } from "../../lib/constants";
 
 type ConnectionUpdate = BaileysEventMap["connection.update"];
 

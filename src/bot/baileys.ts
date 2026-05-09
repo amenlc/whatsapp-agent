@@ -5,10 +5,10 @@ import {
   type WASocket,
 } from "@whiskeysockets/baileys";
 import pino from "pino";
-import { AUTH_PATH } from "../lib/constants.js";
-import { makeConnectionHandler } from "./handlers/connection.handler.js";
-import { makeMessageHandler } from "./handlers/message.handler.js";
-import { updateSocket } from "./ipc-server.js";
+import { AUTH_PATH } from "../lib/constants";
+import { makeConnectionHandler } from "./handlers/connection.handler";
+import { makeMessageHandler } from "./handlers/message.handler";
+import { updateSocket } from "./ipc-server";
 
 let reconnectFn: (() => void) | null = null;
 

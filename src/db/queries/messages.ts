@@ -1,5 +1,5 @@
-import { getDB } from "../db.js";
-import type { Message, MessageRole } from "../types.js";
+import { getDB } from "../db";
+import type { Message, MessageRole } from "../types";
 
 export function insertMessage(
   conversationId: number,

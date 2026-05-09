@@ -1,5 +1,5 @@
-import type { Message } from "../db/types.js";
-import { GEMINI_MODEL } from "../lib/constants.js";
+import type { Message } from "../db/types";
+import { GEMINI_MODEL } from "../lib/constants";
 
 interface GeminiContent {
   role: "user" | "model";

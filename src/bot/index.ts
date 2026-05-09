@@ -1,9 +1,9 @@
 import "dotenv/config";
 import fs from "fs";
-import { TMP_PATH, QR_JSON_PATH, STATUS_JSON_PATH } from "../lib/constants.js";
-import { getDB } from "../db/db.js";
-import { startIPCServer } from "./ipc-server.js";
-import { createBaileysClient } from "./baileys.js";
+import { TMP_PATH, QR_JSON_PATH, STATUS_JSON_PATH } from "../lib/constants";
+import { getDB } from "../db/db";
+import { startIPCServer } from "./ipc-server";
+import { createBaileysClient } from "./baileys";
 
 if (!fs.existsSync(TMP_PATH)) fs.mkdirSync(TMP_PATH, { recursive: true });
 

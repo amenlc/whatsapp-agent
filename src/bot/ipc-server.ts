@@ -1,8 +1,8 @@
 import http from "http";
 import type { WASocket } from "@whiskeysockets/baileys";
-import { insertMessage } from "../db/queries/messages.js";
-import { getConversationByJid } from "../db/queries/conversations.js";
-import { BOT_IPC_PORT, IPC_SECRET } from "../lib/constants.js";
+import { insertMessage } from "../db/queries/messages";
+import { getConversationByJid } from "../db/queries/conversations";
+import { BOT_IPC_PORT, IPC_SECRET } from "../lib/constants";
 
 let currentSock: WASocket | null = null;
 
