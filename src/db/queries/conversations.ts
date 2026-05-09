@@ -1,5 +1,5 @@
-import { getDB } from "../db.js";
-import type { Conversation, ConversationMode } from "../types.js";
+import { getDB } from "../db";
+import type { Conversation, ConversationMode } from "../types";
 
 export function listConversations(): Conversation[] {
   return getDB()
