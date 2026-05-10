@@ -43,6 +43,19 @@ cp .env.example .env
 
 ## Configuración
 
+### Obtener API Key de Gemini
+
+1. Ve a [Google AI Studio](https://aistudio.google.com/)
+2. Inicia sesión con tu cuenta de Google
+3. Haz clic en **"Create API key"** en el panel izquierdo
+4. Selecciona **"Create API key in new project"** o un proyecto existente
+5. Copia la API key que se genera
+6. Pégala en tu archivo `.env` como `GEMINI_API_KEY=tu_api_key_aqui`
+
+**Nota:** La API key de Google AI Studio tiene un límite de solicitudes gratuitas. Para producción considera usar la [API de Vertex AI](https://cloud.google.com/vertex-ai/docs/generative-ai/start/quickstarts/api-quickstart).
+
+### Variables de entorno
+
 Edita el archivo `.env` con tus valores reales:
 
 ```bash
