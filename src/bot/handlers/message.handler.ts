@@ -25,14 +25,17 @@ function extractText(msg: MessageUpsert["messages"][number]): string | null {
 
 export function makeMessageHandler(sock: WASocket) {
   return async function handleMessage(upsert: MessageUpsert) {
+    console.log("[bot] messages.upsert type:", upsert.type);
     if (upsert.type !== "notify") return;
 
     for (const msg of upsert.messages) {
-      if (msg.key.fromMe) continue;
       const jid = msg.key.remoteJid ?? "";
+      console.log("[bot] message from:", jid, "fromMe:", msg.key.fromMe);
+      if (msg.key.fromMe) continue;
       if (jid.endsWith("@g.us") || jid.endsWith("@broadcast")) continue;
 
       const text = extractText(msg);
+      console.log("[bot] extracted text:", text);
       if (!text) continue;
 
       const displayName = msg.pushName ?? undefined;
@@ -40,6 +43,7 @@ export function makeMessageHandler(sock: WASocket) {
       try {
         const conversation = upsertConversation(jid, displayName);
         insertMessage(conversation.id, "user", text);
+        console.log("[bot] conversation mode:", conversation.mode);
 
         if (conversation.mode === "AI") {
           const history = getRecentMessages(conversation.id, BOT_CONTEXT_WINDOW);
@@ -51,6 +55,8 @@ export function makeMessageHandler(sock: WASocket) {
           if (reply) {
             insertMessage(conversation.id, "bot", reply);
             await sock.sendMessage(jid, { text: reply });
+          } else {
+            console.error("[bot] generateReply returned null — no response sent to", jid);
           }
         }
       } catch (err) {

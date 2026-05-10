@@ -39,8 +39,9 @@ export async function generateReply(
   };
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+  console.log("[gemini] Request → model:", GEMINI_MODEL, "| key:", apiKey.slice(0, 8) + "...");
 
-  async function attempt(): Promise<string | null> {
+  async function attempt(isRetry = false): Promise<string | null> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30_000);
 
@@ -52,21 +53,33 @@ export async function generateReply(
         signal: controller.signal,
       });
 
+      console.log(`[gemini] HTTP ${res.status}${isRetry ? " (retry)" : ""}`);
+
       if (res.status === 429) {
-        await new Promise((r) => setTimeout(r, 5_000));
-        return retryOnce();
+        const errBody = await res.text().catch(() => "(no body)");
+        console.error(`[gemini] 429 body: ${errBody}`);
+        if (isRetry) {
+          console.error("[gemini] Rate limit on retry — giving up");
+          return null;
+        }
+        console.warn("[gemini] Rate limit (429) — retrying in 30s");
+        await new Promise((r) => setTimeout(r, 30_000));
+        return attempt(true);
       }
 
       if (!res.ok) {
-        console.error(`[gemini] API error ${res.status}`);
+        const errBody = await res.text().catch(() => "(no body)");
+        console.error(`[gemini] API error ${res.status}: ${errBody}`);
         return null;
       }
 
       const data = (await res.json()) as GeminiResponse;
-      return data.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+      if (!text) console.error("[gemini] Empty response:", JSON.stringify(data));
+      return text;
     } catch (err: unknown) {
       if (err instanceof Error && err.name === "AbortError") {
-        console.error("[gemini] Request timeout");
+        console.error("[gemini] Request timeout (30s)");
       } else {
         console.error("[gemini] Fetch error:", err);
       }
@@ -74,13 +87,6 @@ export async function generateReply(
     } finally {
       clearTimeout(timeout);
     }
-  }
-
-  let retriedOnce = false;
-  async function retryOnce(): Promise<string | null> {
-    if (retriedOnce) return null;
-    retriedOnce = true;
-    return attempt();
   }
 
   return attempt();

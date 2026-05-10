@@ -15,5 +15,5 @@ export const QR_JSON_PATH = path.join(TMP_PATH, "qr.json");
 export const STATUS_JSON_PATH = path.join(TMP_PATH, "status.json");
 export const SYSTEM_PROMPT_PATH = process.env.SYSTEM_PROMPT_PATH ?? path.join(ROOT, "prompts", "system.txt");
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-1.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.0-flash";
 export const BOT_CONTEXT_WINDOW = Number(process.env.BOT_CONTEXT_WINDOW ?? 10);
