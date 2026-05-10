@@ -68,7 +68,7 @@ GEMINI_API_KEY=tu_api_key_aqui
 IPC_SECRET=token_aleatorio_seguro
 
 # Modelo de Gemini (puedes cambiarlo a gemini-1.5-pro, gemini-2.0-flash, etc.)
-GEMINI_MODEL=gemini-1.5-flash
+GEMINI_MODEL=gemini-2.5-flash-lite
 
 # Número de mensajes del historial enviados a Gemini como contexto
 BOT_CONTEXT_WINDOW=10
@@ -262,7 +262,7 @@ El puerto 3001 **nunca se expone** fuera del contenedor ni de la máquina local.
 |---|---|---|
 | `GEMINI_API_KEY` | — | **Requerida.** API key de Google AI Studio |
 | `IPC_SECRET` | — | **Requerida.** Token para autenticación interna |
-| `GEMINI_MODEL` | `gemini-1.5-flash` | Modelo de Gemini a usar |
+| `GEMINI_MODEL` | `gemini-2.5-flash-lite` | Modelo de Gemini a usar |
 | `BOT_CONTEXT_WINDOW` | `10` | Mensajes de historial enviados a Gemini |
 | `SYSTEM_PROMPT_PATH` | `./prompts/system.txt` | Ruta al system prompt |
 | `DB_PATH` | `./data/whatsapp.db` | Ruta a la base de datos SQLite |
